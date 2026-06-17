@@ -1,0 +1,24 @@
+mysql:
+  name: books-db
+  namespace: kube-demo
+  image:
+    repository: mysql
+    tag: "8.4"
+    pullPolicy: IfNotPresent
+  port: 3306
+  database: booksdb
+  storage: 1Gi
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# Secrets now live in Vault (seeded by vault/docker-compose.yaml) and are pulled into the
+# cluster by the External Secrets Operator. See db-secrets.yaml (ExternalSecret).
+vault:
+  clusterSecretStore: vault-backend   # created by vault/setup.ps1
+  secretPath: kube-demo/db            # KV v2 path under the "secret" mount
+  refreshInterval: 1h

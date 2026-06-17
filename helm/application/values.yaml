@@ -1,0 +1,25 @@
+microservice:
+  name: book-service
+  namespace: kube-demo
+  replicas: 2
+  image:
+    docker:
+      username: tromeosikh
+    repository: kube-demo-app
+    tag: 0.0.1
+    pullPolicy: IfNotPresent
+  port: 5050
+  service:
+    type: ClusterIP
+
+mysql:
+  name: books-db
+  port: 3306
+  database: booksdb
+
+# Secrets now live in Vault (seeded by vault/docker-compose.yaml) and are pulled into the
+# cluster by the External Secrets Operator. See app-secrets.yaml (ExternalSecret).
+vault:
+  clusterSecretStore: vault-backend   # created by vault/setup.ps1
+  secretPath: kube-demo/db            # KV v2 path under the "secret" mount
+  refreshInterval: 1h

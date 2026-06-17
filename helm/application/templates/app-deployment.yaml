@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.microservice.name }}
+  namespace: {{ .Values.microservice.namespace }}
+  labels:
+    app: {{ .Values.microservice.name }}
+spec:
+  replicas: {{ .Values.microservice.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.microservice.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.microservice.name }}
+    spec:
+      containers:
+        - name: {{ .Values.microservice.name }}
+          image: "{{ .Values.microservice.image.docker.username }}/{{ .Values.microservice.image.repository }}:{{ .Values.microservice.image.tag }}"
+          imagePullPolicy: {{ .Values.microservice.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.microservice.port }}
+          envFrom:
+            - configMapRef:
+                name: {{ .Values.microservice.name }}-config
+          env:
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.microservice.name }}-secret
+                  key: db-username
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.microservice.name }}-secret
+                  key: db-password
